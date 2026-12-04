@@ -75,6 +75,36 @@ init_directions :: proc "contextless" () {
 
 }
 
+still_there :: proc(rem_robo_prog: [dynamic]u8, target_c: Color) -> (index: int) {
+	for c, index in rem_robo_prog {
+		color, ok := color_from_char(c)
+		if !ok do continue
+
+		if target_c == color do return
+	}
+	return -1
+}
+
+farthest_existing_dist :: proc(
+	rem_robo_prog: [dynamic]u8,
+	wp: DistMap,
+) -> (
+	color: Color,
+	dist: int = 0,
+	robo_index: int,
+) {
+
+
+	for d, c in wp {
+		robo_index := still_there(rem_robo_prog, c)
+		if d > dist && robo_index > -1 {
+			color = c
+			dist = d
+		}
+	}
+	return
+}
+
 main :: proc() {
 	fmt.printfln("instrumentedWaypoints: %v", instrumentedWaypoints)
 
@@ -86,11 +116,16 @@ main :: proc() {
 
 	for len(rem_robo_prog) > 0 {
 		wp := instrumentedWaypoints[pos]
+		color, dist, robo_index := farthest_existing_dist(rem_robo_prog, wp)
+		ordered_remove(&rem_robo_prog, robo_index)
 
-		c, ok := color_from_char(c)
-		if !ok do continue
-
-		dist := wp[c]
+		fmt.printfln(
+			"next dist: %i robo moves left: %i at pos %i and color: %i",
+			dist,
+			len(rem_robo_prog),
+			pos,
+			color,
+		)
 
 		total_dist += dist
 
