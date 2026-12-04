@@ -45,7 +45,7 @@ distmap_complete :: proc "contextless" (dm: DistMap) -> bool {
 
 @(init)
 init_directions :: proc "contextless" () {
-	for wp, i in WAYPOINTS {
+	for _, i in WAYPOINTS {
 		fi := i
 
 		dm: DistMap = {}
@@ -96,10 +96,11 @@ farthest_existing_dist :: proc(
 
 
 	for d, c in wp {
-		robo_index := still_there(rem_robo_prog, c)
-		if d > dist && robo_index > -1 {
+		ri := still_there(rem_robo_prog, c)
+		if d >= dist && ri > -1 {
 			color = c
 			dist = d
+			robo_index = ri
 		}
 	}
 	return
@@ -117,6 +118,8 @@ main :: proc() {
 	for len(rem_robo_prog) > 0 {
 		wp := instrumentedWaypoints[pos]
 		color, dist, robo_index := farthest_existing_dist(rem_robo_prog, wp)
+		if robo_index == -1 do break
+
 		ordered_remove(&rem_robo_prog, robo_index)
 
 		fmt.printfln(
